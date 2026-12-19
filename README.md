@@ -59,19 +59,45 @@ MemGPT
 
 ### Recurrent Neural Networks (RNNs)
 
-maintain a hidden and fixed-size state
+properties:
+- maintains a fixed-size state as the output from the last block and the input to the next block, all blocks sharing the same parameters
+- during backpropagation through time (BPTT), the gradients from all occurrences of the block are simply summed for one update step
 
-information lost over long sequences
+cons:
+- history information lost over long sequences
+- vanishing or exploding gradient during training due to iterations multiplying with the same weights
 
-vanishing and exploding gradients
+critiques:
+- different state values could index to different weights to multiply with, therefore avoiding exponential growth multiplying with the same weight, because the function could be more flexible like a mapping with spacial indexes than just matrix multiplication
 
-### Transformer and Attention
+related:
+- Hypernetworks (generate weights dynamically)
+- Dynamic RNNs (change computation based on the current state)
+- GRU (adapt information flow through gates)
+- Orthogonal RNNs (norm-preserving recurrent transformations)
+- Differentiable lookup
+- Vector quantization and discrete latent-state models
 
-access to arbitrary historical tokens
+### LSTM
 
-parallelizable training
 
-the number of tokens remains unchanged in deeper layers
+
+### Transformers
+
+properties:
+- input as a list of token embeddings of arbitrary length
+- each vector element of the list processed parallel sharing the same network parameters
+- the size of the list remains the same in deeper layers
+- only the last token preserved in the last layer for next token prediction
+- attention integrates information from previous tokens into the current token
+- generated token appended to the input list for the next round
+
+pros:
+- access to arbitrary historical tokens
+- enables parallelizable training
+
+cons:
+- increasing context size during inference
 
 ### KV-Cache Eviction
 
@@ -83,7 +109,11 @@ the number of tokens remains unchanged in deeper layers
 
 ### Retrieval-Augmented Generation
 
+
 ### Neural Network Memorization
+
+train a neural network for a list of mapping of fixed but randomly generated integers, then increase the list
+(the complexity of the network proportional to the length of the list?)
 
 ### Neural Turing Machines
 
@@ -98,7 +128,23 @@ expansion and compression
 
 ### Indexing in High-dimensional Space
 
-## Basics
+## Experiments
+
+### Combination of RNNs and Transformers (dynamic context with objective on reducing the context size)
+
+
+
+### Train a neural network as a program interpreter
+
+
+### Neural network decomposition
+
+generalization
+memorization
+
+### A minimal neural network with expandable deterministic external storage for general tasks
+
+## The Model
 
 ### Concept Relations and Concept Space
 
@@ -110,16 +156,4 @@ Memorization
 
 
 ### Context and Transform
-
-
-
-## Experiments
-
-### Combination of RNNs and Transformers (dynamic context with objective on reducing the context size)
-
-
-
-### Train a neural network as a program interpreter
-
-
 
