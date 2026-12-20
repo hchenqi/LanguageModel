@@ -119,6 +119,24 @@ train a neural network for a list of mapping of fixed but randomly generated int
 
 ### Differentiable Neural Computers
 
+### Vector Quantized Variational Autoencoders (VQ-VAE)
+
+objective:
+- reconstruction loss: decoder reconstruction of the original input from quantized representations
+- codebook loss: codebook vectors moving toward the encoder outputs assigned to them
+- commitment loss: encoder outputs staying close to their assigned codebook vectors
+
+properties:
+- searches the nearest-neighbor of a continuous vector in a codebook of vectors and represent the vector with the codebook index
+- codebook size remains fixed
+- stop-gradient at codebook vectors
+
+related:
+- adaptive VQ and dynamic codebook methods (codebook expansion, pruning, and vector splitting)
+
+references:
+- Balance of Number of Embedding and their Dimensions in Vector Quantization (2024)
+
 ### Content Addressing
 
 index lookup and content addressing
@@ -129,6 +147,10 @@ expansion and compression
 ### Indexing in High-dimensional Space
 
 ## Experiments
+
+### Learnable Mapping
+
+
 
 ### Combination of RNNs and Transformers (dynamic context with objective on reducing the context size)
 
