@@ -1,0 +1,27 @@
+X1 digits (64-d, 10 classes) test accuracy %, mean ± std over 5 seeds
+model                    train 10%     train 30%    train 100%  entries@100%  params@100%
+plain (d=16)             90.3 ±3.0     95.6 ±0.6     98.2 ±0.3             0        10554
+plain wide               91.3 ±2.3     96.2 ±0.8     98.1 ±0.5             0        21674
+mem hard, no grad        72.3 ±1.5     80.2 ±2.2     86.5 ±1.0           241        18266
+mem hard + aux           89.2 ±0.8     96.4 ±1.2     98.4 ±0.4            14        10989
+mem hard + STE           85.2 ±2.5     91.3 ±1.7     96.7 ±0.5            31        11546
+mem soft (orig.)         84.3 ±3.8     93.6 ±0.8     97.1 ±0.8            31        11559
+mem soft + drift         85.1 ±1.7     93.6 ±1.5     96.5 ±0.8            28        11444
+
+X2 class-incremental digits (0-4, then 5-9, no replay), test accuracy %
+model                               after T1     T2: old     T2: new     T2: all
+plain                              99.8 ±0.2    0.0 ±0.0   97.8 ±0.6   48.7 ±0.3
+mem soft                           99.4 ±0.2   27.0 ±3.6   96.8 ±0.8   61.7 ±1.7
+mem soft + drift                   99.2 ±0.3   38.0 ±6.4   96.6 ±1.1   67.2 ±3.1
+mem soft + drift, frozen enc       99.5 ±0.3   43.4 ±9.1   92.1 ±1.7   67.6 ±4.7
+mem hard + aux + drift             99.7 ±0.4  33.7 ±12.3   96.9 ±0.4   65.2 ±6.3
+
+X3 rule + exceptions (32-d, 4 classes, 300 exception clusters), test accuracy %  [5 seeds]
+model                      overall        rule  exceptions  entries   params
+plain (d=16)             76.4 ±1.7   74.3 ±1.5   84.9 ±2.8        0     6356
+plain wide               79.7 ±0.7   77.0 ±1.1   90.6 ±1.9        0    16996
+plain XL                 82.2 ±0.7   79.3 ±0.8   93.8 ±1.4        0   149252
+series soft+drift        79.9 ±1.7   77.5 ±2.3   89.3 ±2.8      900    35156
+parallel STE             77.4 ±1.0   74.7 ±1.5   88.1 ±2.7      900    35224
+parallel soft            80.7 ±2.1   79.1 ±2.5   87.1 ±2.3      900    35224
+parallel soft+drift      82.1 ±0.6   80.2 ±0.7   89.5 ±2.6      900    35224

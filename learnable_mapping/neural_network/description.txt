@@ -1,0 +1,66 @@
+I built the memory layer into a small neural network (pure NumPy, since PyTorch wasn't installed) and compared it with plain networks on three tasks. Your original interpolating design is better than a hard lookup, but not a clear win over a plain network. I checked the hand-written backprop against finite differences; the error is about 1e-8.
+
+The architecture
+
+x → encoder (L2-normalised) → memory layer → linear head → logits
+
+Keys and values: the layer holds a growing and shrinking table of keys (positions in embedding space) and values.
+Keys: they move toward embeddings of samples the entry already classifies correctly (your "move closer" rule).
+Values: they are trained by SGD.
+Growth: a misclassified sample is stored directly as a new entry, with its value set so the network outputs the right label.
+Shrinking: an entry is dropped when its runner-up already classifies everything it owns correctly.
+
+Because the encoder keeps changing, I also added drift compensation: each entry stores the raw input it came from, and its key follows that input's new embedding.
+
+Your question about gradients being cut off
+
+The cut-off is real, and it matters a lot:
+
+Hard lookup with no gradient: the encoder never learns. Digits accuracy was 86.5%, versus 98.2% for a plain network.
+Fixes that work: your original interpolation design (soft), a straight-through estimator (STE), or an auxiliary classifier on the embedding. All three recover most of the gap.
+Dataset-dependent ranking: on digits the auxiliary-classifier hard lookup was best (98.4%, 14 entries). Soft was about 1.3 points below plain.
+Parallel layout: in the exceptions task, soft (80.7–82.1%) clearly beat STE (77.4%) in the parallel layout described below.
+Results (mean ± std over 5 seeds)
+
+Digits (64-d, 10 classes), test accuracy at 100% of training data
+
+Model	Accuracy	Entries
+Plain network	98.2 ± 0.3	–
+Hard lookup + auxiliary head	98.4 ± 0.4	14
+Soft (original design)	97.1 ± 0.8	31
+Soft + drift compensation	96.5 ± 0.8	28
+Hard lookup, no gradient	86.5 ± 1.0	241
+
+The layer compresses 1,347 training samples into 14–31 entries, but it does not beat a plain network here. At 10% of the data the plain network was also ahead (90.3% against 84–89%).
+
+Class-incremental digits (classes 0–4, then 5–9, no replay)
+
+The plain network forgets completely: 0.0% on old classes.
+The memory nets keep 27–43% on old classes. That is a real gain but far from solved.
+Drift compensation helped here (27% → 38%).
+Pruning dead entries had to be disabled, because it deleted every old-class entry.
+The likely cause of the remaining loss is new entries landing in old regions, but I did not prove it.
+
+Rule plus exceptions (32-d: a linear rule on 4 informative dimensions, with 20% of samples from 300 override clusters)
+
+Model	Overall	Params
+Plain (d=16)	76.4	6k
+Plain wide	79.7	17k
+Plain XL	82.2	149k
+Parallel soft + drift	82.1	35k
+Series soft + drift	79.9	35k
+Parallel STE	77.4	35k
+
+The parallel soft + drift model matches the large plain network with about a quarter of its parameters. The differences are small, a couple of points.
+
+Findings from the debugging
+Series versus parallel placement: with the layer in series, the memory has to carry the rule itself. Placing it as a parallel branch next to a dense path (logits = dense(z) + head(memory(z))) works better, and that layout gave the best exceptions-task results.
+A shortcut problem: in the parallel layout the memory initially stores every error, and the dense path stops learning (its stand-alone accuracy was about 64%). A 6-epoch warm-up before growth helped slightly.
+Memory stayed full: in the exceptions task the layer hit its cap of 900 entries and never pruned. So "the number of mappings adapts" held on digits but not there.
+Dead-entry removal: it is only safe if the data distribution is stationary.
+Caveats
+The exceptions task and the continual-learning task are small, with hand-tuned hyperparameters, so the gaps are modest. A plain network with weight decay or early stopping might close them.
+The digits dataset is small and nearly saturated.
+Treat these as a feasibility study, not a benchmark.
+
+To reproduce: python memnet.py gradcheck|x1|x2|x3 <seed>, then python summarize.py.
