@@ -150,6 +150,13 @@ expansion and compression
 
 ### Learnable Mapping
 
+- 1d continuous:
+  - interpolation
+- 1d discrete:
+  - nearest neighbor
+
+
+### Learnable Mapping with Neural Networks
 
 ### Combination of RNNs and Transformers (dynamic context with objective on reducing the context size)
 

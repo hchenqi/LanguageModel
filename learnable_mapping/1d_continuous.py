@@ -226,7 +226,14 @@ Try swapping in another target such as np.sin(50*x)*np.exp(-x) or a step functio
 '''
 
 '''
-This is a free-knot piecewise-linear regressor: a learned lookup table that grows where the function is hard and shrinks where it is easy. It is closely related to adaptive mesh refinement, free-knot splines, and a 1-D ReLU network. Starting coarse and refining also works like a multigrid method: the low-frequency fit is learned cheaply before the detail is added.
+This is a free-knot piecewise-linear regressor: a learned lookup table that grows where the function is hard and shrinks where it is easy.
+
+It is closely related to
+- adaptive mesh refinement
+- free-knot splines
+- 1-D ReLU network.
+
+Starting coarse and refining also works like a multigrid method: the low-frequency fit is learned cheaply before the detail is added.
 
 Improvements
 - Use the bracketing knots, not the nearest ones. The two nearest neighbours can both lie on the same side of x, which makes the output an extrapolation.
