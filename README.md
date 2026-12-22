@@ -41,14 +41,35 @@ There are also researches like { Mixture of Experts (MoE) } that selectively act
 
 It is still important that we now have both the success of traditional computer architectures for definite tasks and the success of AI architectures for flexible and ambiguous tasks on the two ends, that could provide concrete reference points and limits for the future evolution of language models. And I would predict that LLMs in the future should evolve towards those basic principles that computer architectures have long been designed with and be able to work as well without an enormous computation overhead.
 
-I would attempt to design the language model this way, a bit different from the LLMs, which has an explicit memory storing the mappings between concepts that can be shaped during learning or inference, a bounded and dynamic context storing the active concepts, and a transformer that selects related concepts and forms new concepts, possibly reading from or writing to the memory. The most difficult problem now seems to be the trainable mapping as the memory without neural networks, and also the representation of concepts and natural transforms of concepts.
+I would attempt to design the language model this way, which has an embedding that represents concepts according to their natural similarities, an explicit and adaptive memory storing related concepts of a concept beyond the natural similarities which is shaped during learning, a bounded and dynamic context storing the active concepts at run-time, and a transformer that selects related concepts in the context and retrieves or forms new concepts. The keys issues now seem to be the trainable mapping as the memory, the representation of concepts and natural transforms of concepts.
 
 ## Related Topics and Results
 
-### Word/Sentence Embedding
+### Embedding
 
+properties:
+- each expression maps to a high-dimensional embedding vector
+- semantically similar expressions map to close embedding vectors
+- cosine similarity used for calculating vector similarity
 
+critiques:
+- there might be relation between
 
+### Vector Indexing
+
+Approximate Nearest Neighbor (ANN)
+
+methods:
+- HNSW
+- IVF
+- Product Quantization (PQ)
+
+projects:
+- FAISS
+- Pinecone
+- Chroma
+- Weaviate
+- Milvus
 
 ### State Space Models (SSMs)
 
@@ -99,13 +120,13 @@ pros:
 cons:
 - increasing context size during inference
 
-### KV-Cache Eviction
+#### KV-Cache Eviction
 
-### Dynamic Memory Compression
+#### Dynamic Memory Compression
 
-### Recurrent Transformers
+#### Recurrent Transformers
 
-### Mixture of Experts
+#### Mixture of Experts
 
 ### Retrieval-Augmented Generation
 
@@ -142,21 +163,17 @@ references:
 index lookup and content addressing
 expansion and compression
 
-### Spacial Indexes
-
-### Indexing in High-dimensional Space
-
 ## Experiments
 
-### Learnable Mapping
+### Learnable Mapping Module
 
-- 1d continuous:
-  - interpolation
-- 1d discrete:
-  - nearest neighbor
+Neural networks compose basic linear and non-linear functions to approximate an arbitrary function, and the approximation ability is determined by the number of basic functions and the way of composition that forms the network. The network's structure is fixed before it is being trained, and the training and inference involves calculation with every parameter.
 
+A function can also be approximated by a mapping table, which could grow when more resolution is needed, while training and inference only involve a local search or update. For a continuous and smooth function, the mapping table could be pruned under interpolation. For a discrete function, the mapping table could keep the individual mappings with minimal effort to put or retrieve them.
 
-### Learnable Mapping with Neural Networks
+Mapping tables could be combined with neural networks. While neural networks handle the generalization tasks more easily, mapping tables handle the hard memorization tasks. Generalization and memorization could happen with interleaving.
+
+Detailed descriptions and experiments about adaptive mapping table and its composition with neural networks are to be found at [](mapping/) subfolder.
 
 ### Combination of RNNs and Transformers (dynamic context with objective on reducing the context size)
 
@@ -174,14 +191,20 @@ memorization
 
 ## The Model
 
-### Concept Relations and Concept Space
+### Introduction
+
+#### Concept Relation and Concept Space
 
 Abstraction
-Combination
+Composition
 Memorization
 
-### Primitive Processes
+#### Context and Transform
+
+#### Primitive Process
 
 
-### Context and Transform
+### Architecture
+
+#### Component
 
