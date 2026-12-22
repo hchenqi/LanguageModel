@@ -64,3 +64,65 @@ The digits dataset is small and nearly saturated.
 Treat these as a feasibility study, not a benchmark.
 
 To reproduce: python memnet.py gradcheck|x1|x2|x3 <seed>, then python summarize.py.
+
+
+related topics:
+Yes, almost every piece has prior work. I'm listing these from memory and haven't verified them against current papers.
+
+- **Growing and pruning prototype tables (your first designs):** Kohonen SOM and LVQ, Growing Neural Gas (Fritzke), the Resource-Allocating Network (Platt, "insert on novelty"), and ART (Grossberg/Carpenter). Free-knot splines and MARS cover the adaptive piecewise-linear idea from the first design.
+- **Differentiable kNN and soft lookup (your original interpolation design):** Neighbourhood Components Analysis, Matching Networks, and Prototypical Networks.
+- **Memory layers inside networks:** Neural Turing Machines, Memory Networks, Neural Episodic Control (a growing key-value memory with differentiable kNN), Product Key Memory, kNN-LM, Memorizing Transformers, and Meta's "Memory Layers at Scale". The parallel-branch placement I found works better is the kNN-LM and Memorizing Transformers pattern.
+- **Gradients through hard lookup:** the straight-through estimator, as in VQ-VAE and Gumbel-softmax.
+- **Stale keys when the encoder changes:** MoCo (momentum encoder) and Cross-Batch Memory.
+- **Continual learning with exemplar or prototype memory:** iCaRL, and complementary-learning-systems theory.
+
+I'm not aware of a paper combining all of it: one-shot insertion on error, evidence-based pruning, and anchor-based drift compensation in a single dynamic layer. I haven't searched for one, though, so don't take that as proof it's novel. If you want, I can run a proper literature search.
+## What already exists
+- **Differentiable key-value memory with kNN readout:** Neural Episodic Control does a kernel-weighted lookup over nearest keys and writes new entries by appending (weighted sum of values with normalised kernel weights; append-only writes). It caps size by evicting the least recently used items. Memory Layers at Scale uses trainable keys and values with a top-k softmax readout, but at fixed size.
+- **Stale keys:** Memorizing Transformers uses a non-differentiable memory that reuses previously computed keys and notes that older keys become stale, mitigated by normalising keys and queries. Cross-Batch Memory shows embeddings drift slowly enough for old features to remain useful.
+- **Drift compensation:** Semantic Drift Compensation estimates the drift of old prototypes from the drift of current-task data, and Learnable Drift Compensation maps old features into the new space with a projector network. My anchor-based version is a simpler, exemplar-based cousin of these.
+- **Adding and removing prototypes:** dynamic LVQ adds prototypes by focusing on misclassified samples. Grbovic and Vucetic, from the same literature, cover adaptive addition and removal. Classic prototype-selection work prunes redundant prototypes whose removal won't affect classification. In deep nets, Growing Representation Learning grows prototypes by training and splitting, with merging to limit size, and a 2026 paper adds prototype birth and death for out-of-distribution detection.
+
+My "insert on error, remove if redundant" rule is essentially dynamic LVQ and condensed-nearest-neighbour editing placed inside a network.
+
+## What I did not find
+I did not find all of these together in one end-to-end layer:
+- one-shot insertion with the value set from the pseudo-inverse of the downstream head
+- evidence-based pruning inside a network trained by backprop
+- anchor-based drift tracking
+- the parallel layout with a growth warm-up
+
+Each is a small variation on existing ideas.
+
+## Is the combination meaningful?
+It is sensible engineering but not yet a demonstrated contribution. My own results show why:
+- **No clear accuracy gain:** digits is at parity or slightly worse. The exceptions task matches a 149k-parameter plain network at about a quarter of the parameters, but the gap is small and the memory hit its cap without pruning.
+- **Missing baselines:** I never compared against a fixed-size trainable memory, a kNN-LM-style memory, or SDC itself. Without a fixed-size memory ablation, I can't say that growing and pruning helps at all.
+- **Where it could matter:** if variable size is itself useful. That means editable memory (add or remove knowledge without retraining), compact interpretable prototype models (14–31 entries for 1,347 samples on digits), or continual learning without choosing M in advance.
+
+To make it a real contribution, I'd test it against those baselines on a benchmark built for those uses, such as long-tail recognition, knowledge editing, or exemplar-free class-incremental learning. I can set that up next if you want.
+The earlier task was too easy for a clear reason: a plain network with 149k parameters could simply memorise 300 clusters. The tasks below are listed from memory and I haven't checked their details. A good test needs more items to memorise than a parameter-matched plain network can hold, and held-out samples that actually repeat or sit close to stored ones.
+
+| Task | Why it's memorisation-heavy | Runnable here (CPU, NumPy)? |
+|---|---|---|
+| **Scaled-up rule + exceptions** (5k–50k exception clusters, fixed parameter budget) | Plots accuracy against the number of exceptions. A plain net should saturate while memory grows linearly with entries. | Yes, a small change to my existing generator |
+| **Streaming facts with edits** (random key→value facts arrive, some get overwritten) | Tests one-shot writes, overwrites, and drift. A plain net would need retraining. | Yes, synthetic |
+| **Associative recall** (key–value pairs, then queries; the multi-query recall benchmark from the Zoology paper) | Pure lookup, with an unknown number of pairs per sequence. | Partly; it needs a sequence model |
+| **Omniglot** (1,623 character classes, about 20 examples each, few-shot) | Many classes with few samples, so it is memory-friendly. | Probably, if downloadable from GitHub |
+| **Long-tail recognition** (CIFAR-100-LT, ImageNet-LT, iNaturalist) | Feldman's "long tail" argument is that rare examples must be memorised to reach full accuracy. | Only with pre-extracted features, and then there's no encoder drift to test |
+| **High-cardinality ID prediction** (MovieLens or Criteo user/item IDs) | The model is mostly a lookup table over millions of IDs. | Subsets only |
+| **Knowledge editing** (zsRE, CounterFact) and **kNN-LM** | A fact is changed or added without retraining. | No, it needs a language model and a GPU |
+| **Knowledge capacity** (synthetic biographies, the "bits per parameter" scaling-law setup) | A direct measure of how many facts a model can hold. | No, GPU-scale |
+
+## What I'd do first
+Start with the scaled-up exceptions task and the streaming-facts task, since both fit my current code. The first gives a capacity curve with number of exceptions on the x-axis and accuracy on the y-axis. It is the clearest way to show whether growth and pruning matters. The second tests editing and drift, which is where an explicit memory should have the biggest advantage.
+
+Then move to Omniglot or a long-tail benchmark as a real-data check.
+
+## Baselines to add
+- A fixed-size trainable memory with the same number of entries, to test whether growing and pruning helps at all.
+- A frozen kNN-LM-style memory, with no gradient into the memory.
+- Semantic Drift Compensation, for the continual-learning setting.
+- A plain network with a matched parameter count.
+
+I can implement the first two tasks and these baselines next if you'd like.
