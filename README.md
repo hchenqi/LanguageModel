@@ -165,15 +165,17 @@ expansion and compression
 
 ## Experiments
 
-### Learnable Mapping Module
+### Adaptive Mapping Table
 
 Neural networks compose basic linear and non-linear functions to approximate an arbitrary function, and the approximation ability is determined by the number of basic functions and the way of composition that forms the network. The network's structure is fixed before it is being trained, and the training and inference involves calculation with every parameter.
 
-A function can also be approximated by a mapping table, which could grow when more resolution is needed, while training and inference only involve a local search or update. For a continuous and smooth function, the mapping table could be pruned under interpolation. For a discrete function, the mapping table could keep the individual mappings with minimal effort to put or retrieve them.
+A function can also be approximated by a mapping table, which could grow when more details are added, while training and inference only involve a local search or update. For a continuous and smooth function, the mapping table could be pruned under interpolation. For a discrete function, the mapping table could keep the individual mappings with minimal effort to put or retrieve them.
 
-Mapping tables could be combined with neural networks. While neural networks handle the generalization tasks more easily, mapping tables handle the hard memorization tasks. Generalization and memorization could happen with interleaving.
+Mapping tables could be combined with neural networks. While neural networks handle generalization tasks more easily, mapping tables handle pure memorization tasks. Both neural networks and mapping tables are initialized with random data. The entries of the mapping table connected to outputs and inputs of neural networks could be drifting during training, and the upstream gradient doesn't pass through the mapping table, while the mapping tables provides it's own gradients for it's input neurons.
 
 Detailed descriptions and experiments about adaptive mapping table and its composition with neural networks are to be found at [](mapping/) subfolder.
+
+It is to be assumed that there exists initial random connections between different regions in the human brain and their connections get strengthened when both are activated, thus new memories are formed. More random connections could be generated to accommodate for further learning. This process likely doesn't involve gradients at all, and the generalization networks connected to the mapping could be pre-trained.
 
 ### Combination of RNNs and Transformers (dynamic context with objective on reducing the context size)
 
@@ -206,5 +208,12 @@ Memorization
 
 ### Architecture
 
-#### Component
+#### Input
 
+#### Abstraction
+
+#### Attention
+
+#### Memorization
+
+#### Output
